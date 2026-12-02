@@ -45,7 +45,7 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
   "mcpServers": {
     "tapd": {
       "command": "node",
-      "args": ["G:/gcz/tapd-plug-in/src/mcp-server.js"],
+      "args": ["<仓库路径>/src/mcp-server.js"],
       "env": {
         "TAPD_ACCESS_TOKEN": "粘贴你的个人访问令牌"
       }
@@ -53,6 +53,8 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
   }
 }
 ```
+
+把 `<仓库路径>` 换成你克隆本仓库的位置，`/src/mcp-server.js` 不要改。Windows 用正斜杠，如 `D:/code/tapd-plug-in`；macOS / Linux 用绝对路径，如 `/Users/you/code/tapd-plug-in`。
 
 可选环境变量：
 
@@ -96,7 +98,7 @@ AI 会调用 `tapd_fetch_story`，拿到：
 不想配 MCP，或想手动导出：
 
 ```bash
-cd G:/gcz/tapd-plug-in
+cd <仓库路径>
 TAPD_ACCESS_TOKEN=你的令牌 node src/cli.js "https://www.tapd.cn/tapd_fe/12345678/story/detail/1190000000000000001"
 ```
 
