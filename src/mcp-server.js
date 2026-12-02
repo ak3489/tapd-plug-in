@@ -11,7 +11,7 @@ const TOOLS = [
   {
     name: 'tapd_fetch_story',
     description:
-      '抓取 TAPD 需求/缺陷/任务：输入一条 TAPD 链接（如 https://www.tapd.cn/tapd_fe/43741634/story/detail/1143741634001004244），返回标题、字段、描述（Markdown）、评论，并把描述与评论中的所有图片下载到本地。仅拿到链接时应当优先调用本工具，不要猜测需求内容。返回文本末尾会给出本地 Markdown 与图片目录的绝对路径。',
+      '抓取 TAPD 需求/缺陷/任务：输入一条 TAPD 链接（如 https://www.tapd.cn/tapd_fe/12345678/story/detail/1190000000000000001），返回标题、字段、描述（Markdown）、评论，并把描述与评论中的所有图片下载到本地。仅拿到链接时应当优先调用本工具，不要猜测需求内容。返回文本末尾会给出本地 Markdown 与图片目录的绝对路径。',
     inputSchema: {
       type: 'object',
       properties: {

@@ -36,7 +36,7 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
 
 ### 2. 配置到 Qoder / Trae
 
-**Qoder**：`Ctrl+Shift+,` 打开设置 → 左侧 `MCP` → 「我的服务」→ 右上角 `+ 添加`，粘贴下面的 JSON → 保存。
+**Qoder**：`Ctrl+Shift+,` 打开设置 → 扩展管理 → 连接器 → 添加，粘贴下面的 JSON → 保存。
 
 **Trae**：设置 → `MCP` → `添加` → `手动添加`，粘贴同样的 JSON → 确认。也可以写进项目根目录的 `.trae/mcp.json`。
 
@@ -71,7 +71,7 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
 
 ```
 按这个需求实现：
-https://www.tapd.cn/tapd_fe/43741634/story/detail/1143741634001004244
+https://www.tapd.cn/tapd_fe/12345678/story/detail/1190000000000000001
 ```
 
 AI 会调用 `tapd_fetch_story`，拿到：
@@ -97,7 +97,7 @@ AI 会调用 `tapd_fetch_story`，拿到：
 
 ```bash
 cd G:/gcz/tapd-plug-in
-TAPD_ACCESS_TOKEN=你的令牌 node src/cli.js "https://www.tapd.cn/tapd_fe/43741634/story/detail/1143741634001004244"
+TAPD_ACCESS_TOKEN=你的令牌 node src/cli.js "https://www.tapd.cn/tapd_fe/12345678/story/detail/1190000000000000001"
 ```
 
 ```text
@@ -116,7 +116,7 @@ Windows 下可用 `npm link` 安装全局命令 `tapd-fetch`，或直接 `node s
 
 ```text
 ~/.tapd-fetcher/
-└── 1143741634001004244/
+└── 1190000000000000001/
     ├── story.md          # 完整 Markdown，图片用相对路径引用
     └── images/
         ├── 01.png
@@ -200,10 +200,10 @@ Windows 上如果客户端找不到 `uvx`，把 `command` 改成绝对路径：
 
 ```
 按这个 TAPD 需求实现：
-https://www.tapd.cn/tapd_fe/43741634/story/detail/1143741634001004244
+https://www.tapd.cn/tapd_fe/12345678/story/detail/1190000000000000001
 
 步骤：
-1. 从链接解析 workspace_id=43741634，需求 id=1143741634001004244
+1. 从链接解析 workspace_id=12345678，需求 id=1190000000000000001
 2. 用 get_stories_or_tasks 拉详情，entity_type=stories，fields 要包含 description
 3. 描述里的每张图片，先调 get_image 换 download_url，再立刻下载（链接 300 秒过期）
 4. 用 get_comments 拉评论，entry_type=stories，评论里的图片同样处理

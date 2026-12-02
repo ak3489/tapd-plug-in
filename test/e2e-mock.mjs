@@ -97,11 +97,11 @@ port = server.address().port;
 const tmpRoot = await mkdtemp(path.join(os.tmpdir(), 'tapd-e2e-'));
 
 try {
-  const parsed = parseTapdUrl('https://www.tapd.cn/tapd_fe/43741634/story/detail/1199999999001000001');
-  assert.deepEqual(parsed, { workspaceId: '43741634', entityId: '1199999999001000001', type: 'story' });
-  assert.equal(parseTapdUrl('https://www.tapd.cn/43741634/bugtrace/bugs/view/1199999999001000002').type, 'bug');
+  const parsed = parseTapdUrl('https://www.tapd.cn/tapd_fe/12345678/story/detail/1199999999001000001');
+  assert.deepEqual(parsed, { workspaceId: '12345678', entityId: '1199999999001000001', type: 'story' });
+  assert.equal(parseTapdUrl('https://www.tapd.cn/12345678/bugtrace/bugs/view/1199999999001000002').type, 'bug');
 
-  const result = await fetchTapdEntity('https://www.tapd.cn/tapd_fe/43741634/story/detail/1199999999001000001', {
+  const result = await fetchTapdEntity('https://www.tapd.cn/tapd_fe/12345678/story/detail/1199999999001000001', {
     config: { apiBase: `http://127.0.0.1:${port}`, token: 'test-token' },
     outputDir: tmpRoot,
   });
