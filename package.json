@@ -1,0 +1,17 @@
+{
+  "name": "tapd-story-fetcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fetch a TAPD story/bug/task by URL as Markdown with images downloaded locally, exposed as an MCP tool.",
+  "type": "module",
+  "bin": {
+    "tapd-fetch": "src/cli.js"
+  },
+  "scripts": {
+    "fetch": "node src/cli.js",
+    "mcp": "node src/mcp-server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

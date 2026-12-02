@@ -1,0 +1,7 @@
+node_modules/
+.tapd-fetcher/
+.tapd/
+.env
+*.log
+.DS_Store
+Thumbs.db

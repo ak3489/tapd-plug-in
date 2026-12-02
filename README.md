@@ -1,0 +1,257 @@
+# TAPD 需求抓取器
+
+把一条 TAPD 链接交给 AI（Qoder / Trae / Cursor 等），自动拿到需求标题、字段、描述、评论，并把描述和评论里的图片下载到本地，AI 可以直接看图、读 Markdown，不用再手工复制粘贴。
+
+TAPD 的需求页和图片都需要登录态，AI 直接访问链接会被拦截。本仓库通过 TAPD 开放平台 API（`/stories`、`/comments`、`/files/get_image`）解决这个问题，提供两种用法：
+
+| | 方案一：自建 MCP（本仓库） | 方案二：官方 TAPD MCP |
+|---|---|---|
+| 调用次数 | 一次 `tapd_fetch_story` 完成全部 | 需多轮：查详情 → 取图片链接 → 下载 → 评论 → 附件 |
+| 图片 | 自动下载并写入 Markdown | 需 AI 自己串接口，临时链接 300 秒过期 |
+| 输出 | Markdown 文件 + 本地图片目录 | 原始 JSON / HTML |
+| 功能范围 | 只读：需求/缺陷/任务 + 评论 + 附件 | 全功能：读写需求、缺陷、任务、迭代、测试用例、工时等 |
+| 依赖 | Node.js ≥ 18，零第三方包 | uv（uvx 自动管理 Python 环境） |
+| 维护方 | 本仓库 | 腾讯云 TAPD 团队 |
+
+日常「贴链接让 AI 干活」选方案一；需要 AI 回写 TAPD、建缺陷、填工时，用方案二。
+
+---
+
+## 获取 TAPD 凭证（两种方案通用）
+
+1. 登录 TAPD，打开 [我的设置 → 个人访问令牌](https://www.tapd.cn/personal_settings/index?tab=personal_token)。
+2. 点「创建个人访问令牌」，复制令牌（只显示一次，妥善保存）。
+
+如果你的环境只能用 API 账号密码：进入「公司管理 → API 账号管理」，复制 API 账号和 API 密钥，用 `TAPD_API_USER` / `TAPD_API_PASSWORD` 代替 `TAPD_ACCESS_TOKEN`。
+
+> 令牌等同于账号权限，不要写进代码仓库或公开分享。
+
+---
+
+## 方案一：自建 MCP（推荐）
+
+### 1. 环境要求
+
+Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
+
+### 2. 配置到 Qoder / Trae
+
+**Qoder**：`Ctrl+Shift+,` 打开设置 → 左侧 `MCP` → 「我的服务」→ 右上角 `+ 添加`，粘贴下面的 JSON → 保存。
+
+**Trae**：设置 → `MCP` → `添加` → `手动添加`，粘贴同样的 JSON → 确认。也可以写进项目根目录的 `.trae/mcp.json`。
+
+```json
+{
+  "mcpServers": {
+    "tapd": {
+      "command": "node",
+      "args": ["G:/gcz/tapd-plug-in/src/mcp-server.js"],
+      "env": {
+        "TAPD_ACCESS_TOKEN": "粘贴你的个人访问令牌"
+      }
+    }
+  }
+}
+```
+
+可选环境变量：
+
+| 变量 | 说明 | 默认值 |
+|---|---|---|
+| `TAPD_ACCESS_TOKEN` | 个人访问令牌（推荐） | — |
+| `TAPD_API_USER` / `TAPD_API_PASSWORD` | API 账号 + 密钥，替代令牌 | — |
+| `TAPD_OUTPUT_DIR` | Markdown 与图片的输出根目录 | `~/.tapd-fetcher` |
+| `TAPD_API_BASE_URL` | API 地址 | `https://api.tapd.cn` |
+
+保存后展开 `tapd` 服务，能看到 `tapd_fetch_story` 工具即连接成功。
+
+### 3. 使用
+
+直接发一句话：
+
+```
+按这个需求实现：
+https://www.tapd.cn/tapd_fe/43741634/story/detail/1143741634001004244
+```
+
+AI 会调用 `tapd_fetch_story`，拿到：
+
+- 需求标题、状态、处理人、迭代、优先级等字段
+- 描述和评论转成的 Markdown（表格、列表、链接、代码块都保留）
+- 图片下载到本地，Markdown 中以 `images/01.png` 相对路径引用；需要看图时 AI 直接读取这些文件
+
+也支持缺陷和任务链接，类型会按链接路径自动识别。
+
+工具参数：
+
+| 参数 | 必填 | 说明 |
+|---|---|---|
+| `url` | 是 | TAPD 需求/缺陷/任务完整链接，或仅 19 位工作项 ID（此时需传 `workspace_id`） |
+| `workspace_id` | 否 | 项目 ID，链接已包含时不用传 |
+| `download_images` | 否 | 是否下载图片，默认 `true` |
+| `include_comments` | 否 | 是否抓取评论，默认 `true` |
+
+### 4. 命令行用法
+
+不想配 MCP，或想手动导出：
+
+```bash
+cd G:/gcz/tapd-plug-in
+TAPD_ACCESS_TOKEN=你的令牌 node src/cli.js "https://www.tapd.cn/tapd_fe/43741634/story/detail/1143741634001004244"
+```
+
+```text
+用法：tapd-fetch <TAPD链接> [选项]
+
+选项：
+  --out <目录>        输出根目录，默认 ~/.tapd-fetcher
+  --no-images         不下载图片
+  --no-comments       不抓取评论
+  --json              只输出结果元信息 JSON
+```
+
+Windows 下可用 `npm link` 安装全局命令 `tapd-fetch`，或直接 `node src/cli.js`。
+
+### 5. 输出结构
+
+```text
+~/.tapd-fetcher/
+└── 1143741634001004244/
+    ├── story.md          # 完整 Markdown，图片用相对路径引用
+    └── images/
+        ├── 01.png
+        └── 02.jpg
+```
+
+想放进当前项目，把 `TAPD_OUTPUT_DIR` 设为项目的 `.tapd` 目录即可。
+
+### 6. 故障排查
+
+| 现象 | 原因与处理 |
+|---|---|
+| `未配置 TAPD 凭证` | MCP 配置的 `env` 里没填 `TAPD_ACCESS_TOKEN`，改完保存并重连服务 |
+| `401 Unauthorized` | 令牌无效或已过期。工具会先试 `Authorization: Bearer`，再回退 `access_token` 查询参数；仍失败就重新生成令牌 |
+| `链接里没有项目 ID` | 用的不是完整链接。需要 `https://www.tapd.cn/tapd_fe/<项目ID>/story/detail/<需求ID>` |
+| `没有返回需求数据` | 令牌对项目没有权限，或需求 ID 属于其他项目 |
+| 图片提示「未能下载（保留原链接）」 | 个别图片地址不受 `files/get_image` 支持，Markdown 里会保留原始链接，不影响正文 |
+| MCP 服务连不上 | `command` 里的 `node` 不在客户端 PATH，改成 `node.exe` 的绝对路径（`where node` 查询） |
+
+---
+
+## 方案二：官方 TAPD MCP
+
+由腾讯云 TAPD 团队维护（PyPI 包 [`mcp-server-tapd`](https://pypi.org/project/mcp-server-tapd/)，源码在 [cnb.cool/tapd_mcp/mcp-server-tapd](https://cnb.cool/tapd_mcp/mcp-server-tapd)），覆盖需求、缺陷、任务、迭代、测试用例、评论、工时、Wiki 等全量读写接口。
+
+### 1. 安装 uv
+
+Windows 任选一种：
+
+```powershell
+# PowerShell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+# 或 winget
+winget install --id=astral-sh.uv -e
+```
+
+macOS / Linux：
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+# 或
+brew install uv
+```
+
+安装后重开终端，`uvx --version` 能输出版本号即可。首次运行 `uvx mcp-server-tapd` 会自动下载包和 Python 3.13 环境。
+
+### 2. 配置到 Qoder / Trae
+
+和方案一相同的位置，粘贴：
+
+```json
+{
+  "mcpServers": {
+    "mcp-server-tapd": {
+      "command": "uvx",
+      "args": ["mcp-server-tapd"],
+      "env": {
+        "TAPD_ACCESS_TOKEN": "粘贴你的个人访问令牌",
+        "TAPD_API_BASE_URL": "https://api.tapd.cn",
+        "TAPD_BASE_URL": "https://www.tapd.cn"
+      }
+    }
+  }
+}
+```
+
+只用令牌即可，`TAPD_API_USER` / `TAPD_API_PASSWORD` 二选一。`BOT_URL`（企业微信机器人）不填。
+
+Windows 上如果客户端找不到 `uvx`，把 `command` 改成绝对路径：
+
+```json
+"command": "C:/Users/你的用户名/.local/bin/uvx.exe"
+```
+
+保存后展开服务，应能看到 `get_stories_or_tasks`、`get_image`、`get_comments` 等一批工具。
+
+### 3. 让 AI 按链接拉需求
+
+官方 MCP 没有「一个链接搞定」的工具，需要在提示词里把流程说清楚：
+
+```
+按这个 TAPD 需求实现：
+https://www.tapd.cn/tapd_fe/43741634/story/detail/1143741634001004244
+
+步骤：
+1. 从链接解析 workspace_id=43741634，需求 id=1143741634001004244
+2. 用 get_stories_or_tasks 拉详情，entity_type=stories，fields 要包含 description
+3. 描述里的每张图片，先调 get_image 换 download_url，再立刻下载（链接 300 秒过期）
+4. 用 get_comments 拉评论，entry_type=stories，评论里的图片同样处理
+5. 全部看完再开始改代码
+```
+
+AI 内部实际调用的接口：
+
+| 步骤 | 工具 | 关键参数 |
+|---|---|---|
+| 1. 查需求 | `get_stories_or_tasks` | `workspace_id`，`options: { entity_type: "stories", id, fields: "id,name,description,status,owner,created" }` |
+| 2. 图片换下载地址 | `get_image` | `workspace_id`，`options: { image_path: "<img src 原值>" }` → 返回 `download_url` |
+| 3. 查评论 | `get_comments` | `workspace_id`，`options: { entry_id, entry_type: "stories" }` |
+| 4. 查附件 | `get_story_attachments` | `workspace_id`，`options: { entry_id }` |
+| 5. 查项目 | `get_user_participant_projects` | 不知道 `workspace_id` 时先调这个 |
+
+缺陷和任务把 `entity_type` 换成 `bugs` / `tasks`，评论 `entry_type` 换成 `bugs` / `tasks`，附件工具换成对应的接口。
+
+### 4. 与自建方案的取舍
+
+- 官方 MCP 胜在能力全：能建需求、改状态、加评论、填工时，适合让 AI 直接操作 TAPD。
+- 但「读一条需求给 AI 写代码」这个场景，它要 5 次以上工具调用，图片还得 AI 自己下载、自己判断过期，长会话里容易漏图。
+- 两个 MCP 可以同时安装，互不冲突：自建版负责快速拉需求，官方版负责回写和批量查询。
+
+---
+
+## 项目结构
+
+```text
+src/
+├── mcp-server.js    # MCP stdio 服务，暴露 tapd_fetch_story
+├── tapd.js          # 链接解析、API 请求、图片下载、Markdown 组装
+├── html-to-md.js    # TAPD 富文本 → GFM Markdown
+└── cli.js           # 命令行入口
+test/
+└── e2e-mock.mjs     # 本地 mock TAPD 的端到端测试
+```
+
+## 测试
+
+```bash
+node test/e2e-mock.mjs
+```
+
+测试会起一个本地 mock TAPD 服务，验证链接解析、Bearer 鉴权、需求/评论/附件抓取、图片去重下载、Markdown 转换和文件落盘，不需要真实令牌。
+
+## 安全
+
+- 令牌只放在 MCP 配置的 `env` 或环境变量里，不要提交到仓库。
+- 抓取到的需求内容可能包含敏感信息，输出目录（`~/.tapd-fetcher`）按需清理。
+- 工具只做只读 GET 请求，不会修改 TAPD 数据。
