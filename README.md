@@ -47,7 +47,8 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
       "command": "node",
       "args": ["<仓库路径>/src/mcp-server.js"],
       "env": {
-        "TAPD_ACCESS_TOKEN": "粘贴你的个人访问令牌"
+        "TAPD_ACCESS_TOKEN": "粘贴你的个人访问令牌",
+        "TAPD_OUTPUT_DIR": "<仓库路径>/.tapd-fetcher"
       }
     }
   }
@@ -62,7 +63,7 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
 "args": ["D:/code/tapd-plug-in/src/mcp-server.js"]
 ```
 
-想让抓取结果落在仓库目录而不是默认的 `~/.tapd-fetcher`，在 `env` 里加一行：
+上面的 `env` 已把输出目录放进仓库（默认是 `~/.tapd-fetcher`），这一行就是：
 
 ```json
 "TAPD_OUTPUT_DIR": "<仓库路径>/.tapd-fetcher"
