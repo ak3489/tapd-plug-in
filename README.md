@@ -56,6 +56,12 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
 
 把 `<仓库路径>` 换成你克隆本仓库的位置，`/src/mcp-server.js` 不要改。Windows 用正斜杠，如 `D:/code/tapd-plug-in`；macOS / Linux 用绝对路径，如 `/Users/you/code/tapd-plug-in`。
 
+假设仓库克隆在 `D:/code/tapd-plug-in`，`args` 就写成：
+
+```json
+"args": ["D:/code/tapd-plug-in/src/mcp-server.js"]
+```
+
 可选环境变量：
 
 | 变量 | 说明 | 默认值 |
