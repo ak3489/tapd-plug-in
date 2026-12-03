@@ -77,7 +77,7 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
 "TAPD_OUTPUT_DIR": "D:/code/tapd-plug-in/.tapd-fetcher"
 ```
 
-该目录已加入 `.gitignore`，不会误提交。不加这一行则使用默认值 `~/.tapd-fetcher`。
+该目录已加入 `.gitignore`，不会误提交。不加这一行则使用默认值 `~/.tapd-fetcher`，Windows 下即 `C:\Users\用户名\.tapd-fetcher`。
 
 可选环境变量：
 
@@ -85,7 +85,7 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
 |---|---|---|
 | `TAPD_ACCESS_TOKEN` | 个人访问令牌（推荐） | — |
 | `TAPD_API_USER` / `TAPD_API_PASSWORD` | API 账号 + 密钥，替代令牌 | — |
-| `TAPD_OUTPUT_DIR` | Markdown 与图片的输出根目录 | `~/.tapd-fetcher` |
+| `TAPD_OUTPUT_DIR` | Markdown 与图片的输出根目录 | `~/.tapd-fetcher`（Windows 如 `C:\Users\用户名\.tapd-fetcher`） |
 | `TAPD_API_BASE_URL` | API 地址 | `https://api.tapd.cn` |
 
 保存后展开 `tapd` 服务，能看到 `tapd_fetch_story` 工具即连接成功。
