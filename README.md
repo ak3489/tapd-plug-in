@@ -62,6 +62,22 @@ Node.js 18 及以上（`node -v` 检查）。无需 `npm install`。
 "args": ["D:/code/tapd-plug-in/src/mcp-server.js"]
 ```
 
+想让抓取结果落在仓库目录而不是默认的 `~/.tapd-fetcher`，在 `env` 里加一行：
+
+```json
+"TAPD_OUTPUT_DIR": "<仓库路径>/.tapd-fetcher"
+```
+
+同样把 `<仓库路径>` 换成你克隆本仓库的位置。Windows 用正斜杠，如 `D:/code/tapd-plug-in/.tapd-fetcher`；macOS / Linux 用绝对路径，如 `/Users/you/code/tapd-plug-in/.tapd-fetcher`。
+
+假设仓库克隆在 `D:/code/tapd-plug-in`，`TAPD_OUTPUT_DIR` 就写成：
+
+```json
+"TAPD_OUTPUT_DIR": "D:/code/tapd-plug-in/.tapd-fetcher"
+```
+
+该目录已加入 `.gitignore`，不会误提交。不加这一行则使用默认值 `~/.tapd-fetcher`。
+
 可选环境变量：
 
 | 变量 | 说明 | 默认值 |
